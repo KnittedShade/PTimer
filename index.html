@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoderTimer - Faculty Timer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="timer">⏰ P Timer</button>
+            <button class="nav-tab" data-tab="tasks">📋 P Tasks</button>
+        </nav>
+
+        <!-- Timer Tab Content -->
+        <div class="tab-content active" id="timerTab">
+            <!-- Header with Clock -->
+            <header class="header">
+            <div class="date-container">
+                <div class="current-date" id="currentDate">Loading...</div>
+            </div>
+            <div class="clock-container">
+                <div class="local-time">
+                    <span class="time-label">Local Time</span>
+                    <div class="time-display" id="localTime">00:00:00</div>
+                </div>
+                <div class="second-timezone" id="secondTimezone" style="display: none;">
+                    <span class="time-label" id="secondTimezoneLabel">UTC</span>
+                    <div class="time-display" id="secondTime">00:00:00</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Timer Display -->
+        <div class="timer-section">
+            <div class="timer-display" id="timerDisplay">00:00:00</div>
+            <div class="timer-controls">
+                <button class="control-btn start-btn" id="startBtn">▶️ Start</button>
+                <button class="control-btn pause-btn" id="pauseBtn">⏸️ Pause</button>
+                <button class="control-btn reset-btn" id="resetBtn">🔄 Reset</button>
+            </div>
+        </div>
+
+        <!-- Manual Timer Input -->
+        <div class="manual-timer">
+            <div class="time-inputs">
+                <div class="input-group">
+                    <input type="number" id="hours" min="0" max="23" value="0">
+                    <label>Hours</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="minutes" min="0" max="59" value="25">
+                    <label>Minutes</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="seconds" min="0" max="59" value="0">
+                    <label>Seconds</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preset Buttons -->
+        <div class="presets-section">
+            <!-- Quick Timer Row -->
+            <div class="quick-timers">
+                <button class="preset-btn quick-btn" id="quick1Btn">
+                    ⏱️ +1 min
+                </button>
+                <button class="preset-btn quick-btn" id="quick5Btn">
+                    ⏱️ +5 min
+                </button>
+                <button class="preset-btn quick-btn" id="quick10Btn">
+                    ⏱️ +10 min
+                </button>
+            </div>
+            
+            <!-- Meeting Timers -->
+            <div class="meeting-timer-container">
+                <button class="preset-btn meeting-btn" id="meeting60Btn">
+                    📋 Meeting (1 hr)
+                    <span class="preset-time">50 min</span>
+                </button>
+                <div class="meeting-dropdown" id="meeting60Dropdown">
+                    <select class="meeting-time-select" id="meeting60TimeSelect">
+                        <option value="45">45 min</option>
+                        <option value="50" selected>50 min</option>
+                        <option value="55">55 min</option>
+                        <option value="60">60 min</option>
+                    </select>
+                    <select class="meeting-alarm-select" id="meeting60AlarmSelect">
+                        <option value="beep-once">Beep Once</option>
+                        <option value="beep-triple" selected>Beep 3x</option>
+                        <option value="continuous">Continuous</option>
+                        <option value="chime">Chime</option>
+                        <option value="bell">Bell</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="meeting-timer-container">
+                <button class="preset-btn meeting-btn" id="meeting30Btn">
+                    📋 Meeting (30 min)
+                    <span class="preset-time">25 min</span>
+                </button>
+                <div class="meeting-dropdown" id="meeting30Dropdown">
+                    <select class="meeting-time-select" id="meeting30TimeSelect">
+                        <option value="20">20 min</option>
+                        <option value="25" selected>25 min</option>
+                        <option value="28">28 min</option>
+                        <option value="30">30 min</option>
+                    </select>
+                    <select class="meeting-alarm-select" id="meeting30AlarmSelect">
+                        <option value="beep-once">Beep Once</option>
+                        <option value="beep-triple" selected>Beep 3x</option>
+                        <option value="continuous">Continuous</option>
+                        <option value="chime">Chime</option>
+                        <option value="bell">Bell</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="preset-btn tomato-btn" id="tomatoBtn">
+                🍅 Tomato
+                <span class="preset-time">25 min</span>
+            </button>
+        </div>
+
+        <!-- Tomato Options -->
+        <div class="tomato-options" id="tomatoOptions" style="display: none;">
+            <h3>🍅 Pomodoro Status</h3>
+            
+            <!-- Current Status (Always Visible) -->
+            <div class="pomodoro-status">
+                <div class="pomodoro-cycle">
+                    <span>Current: <span id="currentCycle">1</span> / <span id="totalCycles">4</span></span>
+                    <div class="cycle-indicators" id="cycleIndicators"></div>
+                </div>
+                <div class="break-info">
+                    <span id="nextBreakInfo">Next: 5 min break</span>
+                </div>
+            </div>
+            
+            <!-- Collapsible Controls -->
+            <div class="collapsible-section">
+                <button class="collapsible-header" id="pomodoroControlsToggle">
+                    <span class="collapsible-title">⚙️ Adjust Settings</span>
+                    <span class="collapsible-icon">▼</span>
+                </button>
+                
+                <div class="collapsible-content" id="pomodoroControlsContent" style="display: none;">
+                    <!-- Quick Adjustments -->
+                    <div class="pomodoro-quick-controls">
+                        <div class="quick-control-group">
+                            <label>Work Time:</label>
+                            <div class="control-adjusters">
+                                <button class="btn-adjust" data-setting="tomatoWorkDuration" data-direction="-5" title="−5 min">−−</button>
+                                <button class="btn-adjust" data-setting="tomatoWorkDuration" data-direction="-1" title="−1 min">−</button>
+                                <span class="current-value" id="workDurationDisplay">25 min</span>
+                                <button class="btn-adjust" data-setting="tomatoWorkDuration" data-direction="1" title="+1 min">+</button>
+                                <button class="btn-adjust" data-setting="tomatoWorkDuration" data-direction="5" title="+5 min">++</button>
+                            </div>
+                        </div>
+                        
+                        <div class="quick-control-group">
+                            <label>Short Break:</label>
+                            <div class="control-adjusters">
+                                <button class="btn-adjust" data-setting="tomatoShortBreak" data-direction="-1" title="−1 min">−</button>
+                                <span class="current-value" id="shortBreakDisplay">5 min</span>
+                                <button class="btn-adjust" data-setting="tomatoShortBreak" data-direction="1" title="+1 min">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="quick-control-group">
+                            <label>Long Break:</label>
+                            <div class="control-adjusters">
+                                <button class="btn-adjust" data-setting="tomatoLongBreak" data-direction="-5" title="−5 min">−−</button>
+                                <button class="btn-adjust" data-setting="tomatoLongBreak" data-direction="-1" title="−1 min">−</button>
+                                <span class="current-value" id="longBreakDisplay">15 min</span>
+                                <button class="btn-adjust" data-setting="tomatoLongBreak" data-direction="1" title="+1 min">+</button>
+                                <button class="btn-adjust" data-setting="tomatoLongBreak" data-direction="5" title="+5 min">++</button>
+                            </div>
+                        </div>
+                        
+                        <div class="quick-control-group">
+                            <label>Total Cycles:</label>
+                            <div class="control-adjusters">
+                                <button class="btn-adjust" data-setting="tomatoCycles" data-direction="-1" title="−1 cycle">−</button>
+                                <span class="current-value" id="cyclesDisplay">4 cycles</span>
+                                <button class="btn-adjust" data-setting="tomatoCycles" data-direction="1" title="+1 cycle">+</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Cycle Progress Controls -->
+                        <div class="cycle-progress-section">
+                            <h4>🎯 Cycle Progress</h4>
+                            <div class="cycle-progress-grid" id="cycleProgressGrid">
+                                <!-- Dynamic cycle indicators will be inserted here -->
+                            </div>
+                            <div class="cycle-actions">
+                                <button class="btn-cycle-action" id="markCycleComplete">✅ Mark Current Complete</button>
+                                <button class="btn-cycle-action" id="resetAllCycles">🔄 Reset All Cycles</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Button -->
+        <div class="settings-section">
+            <button class="settings-btn" id="settingsBtn">⚙️ Settings</button>
+        </div>
+        </div>
+
+        <!-- P Tasks Tab Content -->
+        <div class="tab-content" id="tasksTab">
+            <div class="tasks-header">
+                <h2>📋 P Tasks</h2>
+                <button class="btn-add-task" id="addTaskBtn">+ Add Task</button>
+            </div>
+            
+            <div class="tasks-list" id="tasksList">
+                <div class="tasks-empty">
+                    <div class="tasks-empty-icon">📝</div>
+                    <div class="tasks-empty-text">No tasks yet. Click "+ Add Task" to get started!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Settings</h2>
+                <span class="close" id="closeSettings">&times;</span>
+            </div>
+            <div class="modal-body">
+                <!-- Always on Top Setting -->
+                <div class="setting-group">
+                    <h3>🔝 Display Options</h3>
+                    <label class="setting-item">
+                        <input type="checkbox" id="alwaysOnTopToggle">
+                        <span class="checkmark"></span>
+                        Always on Top
+                    </label>
+                    <div class="setting-description">
+                        <p><strong>Keeps PTimer visible above all applications including:</strong></p>
+                        <ul>
+                            <li>PowerPoint presentations (full-screen mode)</li>
+                            <li>Video conferencing software</li>
+                            <li>Screen sharing sessions</li>
+                            <li>Full-screen applications</li>
+                        </ul>
+                        <p><em>Perfect for timing presentations and meetings!</em></p>
+                    </div>
+                </div>
+
+                <!-- Timezone Settings -->
+                <div class="setting-group">
+                    <h3>🌍 Time Zones & Format</h3>
+                    <div class="timezone-select">
+                        <label>Primary Timezone:</label>
+                        <select id="primaryTimezoneSelect">
+                            <option value="America/New_York">Eastern Time</option>
+                            <option value="America/Chicago">Central Time</option>
+                            <option value="America/Denver">Mountain Time</option>
+                            <option value="America/Los_Angeles">Pacific Time</option>
+                            <option value="America/Phoenix">Arizona</option>
+                            <option value="America/Anchorage">Alaska</option>
+                            <option value="Pacific/Honolulu">Hawaii</option>
+                            <option value="UTC">UTC</option>
+                            <option value="Europe/London">London</option>
+                            <option value="Europe/Paris">Paris/Berlin</option>
+                            <option value="Europe/Rome">Rome</option>
+                            <option value="Asia/Tokyo">Tokyo</option>
+                            <option value="Asia/Shanghai">Shanghai</option>
+                            <option value="Asia/Kolkata">India</option>
+                            <option value="Australia/Sydney">Sydney</option>
+                        </select>
+                    </div>
+                    <div class="timezone-select">
+                        <label>Time Format:</label>
+                        <select id="timeFormatSelect">
+                            <option value="12hour">12-hour (AM/PM)</option>
+                            <option value="24hour">24-hour (Military)</option>
+                        </select>
+                    </div>
+                    <label class="setting-item">
+                        <input type="checkbox" id="showSecondTimezone">
+                        <span class="checkmark"></span>
+                        Show second time zone
+                    </label>
+                    <div class="timezone-select" id="timezoneSelect" style="display: none;">
+                        <label>Second Timezone:</label>
+                        <select id="secondTimezoneSelect">
+                            <option value="UTC">UTC</option>
+                            <option value="America/New_York">Eastern Time</option>
+                            <option value="America/Chicago">Central Time</option>
+                            <option value="America/Denver">Mountain Time</option>
+                            <option value="America/Los_Angeles">Pacific Time</option>
+                            <option value="Europe/London">London</option>
+                            <option value="Europe/Paris">Paris</option>
+                            <option value="Asia/Tokyo">Tokyo</option>
+                            <option value="Asia/Shanghai">Shanghai</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Meeting Settings -->
+                <div class="setting-group">
+                    <h3>📋 Meeting Timers</h3>
+                    <div class="meeting-setting">
+                        <h4>Meeting (1 hr)</h4>
+                        <label>Alert at (minutes):</label>
+                        <input type="number" id="meeting60Alert" min="1" max="60" value="50">
+                        <label>Alert message:</label>
+                        <input type="text" id="meeting60Message" value="Create action items from meeting" maxlength="100">
+                    </div>
+                    <div class="meeting-setting">
+                        <h4>Meeting (30 min)</h4>
+                        <label>Alert at (minutes):</label>
+                        <input type="number" id="meeting30Alert" min="1" max="30" value="25">
+                        <label>Alert message:</label>
+                        <input type="text" id="meeting30Message" value="Create action items from meeting" maxlength="100">
+                    </div>
+                </div>
+
+                <!-- Tomato Timer Settings -->
+                <div class="setting-group">
+                    <h3>🍅 Tomato Timer</h3>
+                    <div class="tomato-setting">
+                        <label>Work duration (minutes):</label>
+                        <input type="number" id="tomatoWorkDuration" min="1" max="60" value="25">
+                        <label>Short break (minutes):</label>
+                        <input type="number" id="tomatoShortBreak" min="1" max="30" value="5">
+                        <label>Long break (minutes):</label>
+                        <input type="number" id="tomatoLongBreak" min="1" max="60" value="15">
+                        <label>Cycles before long break:</label>
+                        <input type="number" id="tomatoCycles" min="1" max="10" value="4">
+                    </div>
+                </div>
+
+                <!-- Sound Settings -->
+                <div class="setting-group">
+                    <h3>🔊 Sound</h3>
+                    <label class="setting-item">
+                        <input type="checkbox" id="soundEnabled" checked>
+                        <span class="checkmark"></span>
+                        Enable timer sounds
+                    </label>
+                    <div class="sound-options" id="soundOptions">
+                        <label>Alarm Sound:</label>
+                        <select id="alarmSoundSelect">
+                            <option value="beep-once">Beep Once</option>
+                            <option value="beep-triple">Beep 3 Times</option>
+                            <option value="continuous">Continuous (until canceled)</option>
+                            <option value="chime">Gentle Chime</option>
+                            <option value="bell">Bell Ring</option>
+                            <option value="alert">Alert Sound</option>
+                        </select>
+                        <button class="btn-test-sound" id="testSoundBtn">🔊 Test Sound</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="saveSettings">Save Settings</button>
+                <button class="btn btn-secondary" id="cancelSettings">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Always on Top Indicator -->
+    <div class="always-on-top-indicator" id="alwaysOnTopIndicator">
+        📌 Always on Top
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal task-modal" id="taskModal">
+        <div class="modal-content accordion-modal">
+            <div class="modal-header">
+                <h2 id="taskModalTitle">➕ Add Task</h2>
+                <span class="close" id="closeTaskModal">&times;</span>
+            </div>
+            <div class="modal-body accordion-body">
+                <!-- Basic Information Section -->
+                <div class="accordion-section">
+                    <div class="accordion-header active" data-section="basic">
+                        <h3>📝 Basic Information</h3>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content active" id="basicSection">
+                        <div class="form-group">
+                            <label>Task Title:<span class="required">*</span></label>
+                            <input type="text" id="taskTitle" placeholder="Enter task title..." maxlength="100">
+                        </div>
+                        <div class="form-group">
+                            <label>Description:</label>
+                            <textarea id="taskDescription" placeholder="Enter task description..." rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority:</label>
+                            <select id="taskPriority">
+                                <option value="low">🟢 Low</option>
+                                <option value="medium" selected>🟡 Medium</option>
+                                <option value="high">🔴 High</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scheduling Section -->
+                <div class="accordion-section">
+                    <div class="accordion-header" data-section="scheduling">
+                        <h3>📅 Scheduling & Reminders</h3>
+                        <span class="accordion-icon">▶</span>
+                    </div>
+                    <div class="accordion-content" id="schedulingSection" style="display: none;">
+                        <div class="form-group">
+                            <label>Due Date:</label>
+                            <div class="date-control">
+                                <button class="btn-date-adjust" data-target="taskDueDate" data-direction="-1" title="Previous Day">−</button>
+                                <input type="datetime-local" id="taskDueDate">
+                                <button class="btn-date-adjust" data-target="taskDueDate" data-direction="1" title="Next Day">+</button>
+                            </div>
+                            <small class="form-hint">💡 Click in date/time field, then use +/- to adjust that component</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Reminder:</label>
+                            <div class="date-control">
+                                <button class="btn-date-adjust" data-target="taskReminder" data-direction="-1" title="Previous Day">−</button>
+                                <input type="datetime-local" id="taskReminder">
+                                <button class="btn-date-adjust" data-target="taskReminder" data-direction="1" title="Next Day">+</button>
+                            </div>
+                            <small class="form-hint">Set a reminder alarm for this task • Click in field, then +/- adjusts that component</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Reminder Alarm Type:</label>
+                            <select id="taskAlarmType">
+                                <option value="beep-once">Beep Once</option>
+                                <option value="beep-triple">Beep 3 Times</option>
+                                <option value="continuous">Continuous Alarm (3 minutes)</option>
+                            </select>
+                            <small class="form-hint">Sound to play when reminder triggers</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes & Subtasks Section -->
+                <div class="accordion-section">
+                    <div class="accordion-header" data-section="details">
+                        <h3>📋 Notes & Subtasks</h3>
+                        <span class="accordion-icon">▶</span>
+                    </div>
+                    <div class="accordion-content" id="detailsSection" style="display: none;">
+                        <div class="form-group">
+                            <label>Notes:</label>
+                            <textarea id="taskNotes" placeholder="Additional notes..." rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <h4>Subtasks:</h4>
+                            <div id="subtasksList"></div>
+                            <button class="btn-add-subtask" id="addSubtaskBtn">+ Add Subtask</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="saveTask">Save Task</button>
+                <button class="btn btn-secondary" id="cancelTask">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Elements for different alarm sounds -->
+    <audio id="timerSound" preload="auto"></audio>
+    <audio id="continuousAlarm" loop preload="auto"></audio>
+
+    <!-- Task Settings Popout -->
+    <div class="task-settings-popout" id="taskSettingsPopout" style="display: none;">
+        <div class="popout-content">
+            <div class="popout-header">
+                <h3>⚙️ Task Settings</h3>
+                <span class="close-popout" id="closeTaskSettings">&times;</span>
+            </div>
+            <div class="popout-body">
+                <div class="popout-group">
+                    <label>Due Date:</label>
+                    <div class="date-control">
+                        <button class="btn-date-adjust" data-target="popoutDueDate" data-direction="-1" title="Previous Day">−</button>
+                        <input type="datetime-local" id="popoutDueDate">
+                        <button class="btn-date-adjust" data-target="popoutDueDate" data-direction="1" title="Next Day">+</button>
+                    </div>
+                    <button class="btn-clear-date" id="clearDueDate">Clear</button>
+                    <small class="form-hint">💡 Click in field first, then +/- adjusts that component</small>
+                </div>
+                <div class="popout-group">
+                    <label>Reminder Alarm:</label>
+                    <div class="date-control">
+                        <button class="btn-date-adjust" data-target="popoutReminder" data-direction="-1" title="Previous Day">−</button>
+                        <input type="datetime-local" id="popoutReminder">
+                        <button class="btn-date-adjust" data-target="popoutReminder" data-direction="1" title="Next Day">+</button>
+                    </div>
+                    <button class="btn-clear-date" id="clearReminder">Clear</button>
+                    <small class="form-hint">Click in field first, then +/- adjusts that component</small>
+                </div>
+                <div class="popout-group">
+                    <label>Reminder Alarm Type:</label>
+                    <select id="popoutAlarmType">
+                        <option value="beep-once">Beep Once</option>
+                        <option value="beep-triple">Beep 3 Times</option>
+                        <option value="continuous">Continuous Alarm (3 minutes)</option>
+                    </select>
+                </div>
+                <div class="popout-group">
+                    <label>Notes:</label>
+                    <textarea id="popoutNotes" rows="4" placeholder="Add notes for this task..."></textarea>
+                </div>
+                <div class="popout-group">
+                    <label>Priority:</label>
+                    <select id="popoutPriority">
+                        <option value="low">🟢 Low</option>
+                        <option value="medium">🟡 Medium</option>
+                        <option value="high">🔴 High</option>
+                    </select>
+                </div>
+            </div>
+            <div class="popout-footer">
+                <button class="btn btn-primary" id="saveTaskSettings">Save Settings</button>
+                <button class="btn btn-secondary" id="cancelTaskSettings">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
