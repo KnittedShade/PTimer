@@ -21,7 +21,7 @@
   "author": "PoderTimer App",
   "license": "MIT",
   "devDependencies": {
-    "electron": "^27.0.0",
+    "electron": "^39.8.3",
     "electron-builder": "^24.6.4"
   },
   "build": {
